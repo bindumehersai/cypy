@@ -9,6 +9,7 @@ interface ExamplePromptsProps {
 const ExamplePrompts = ({ onSelectPrompt }: ExamplePromptsProps) => {
   const prompts = [
     "What is phishing and how can I avoid it?",
+    "Is this link safe? http://paypa1-secure.com/login",
     "How can I create a secure password?",
     "Is this email asking for my account details legitimate?",
     "What should I do if I think my computer has malware?",

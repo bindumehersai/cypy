@@ -9,10 +9,11 @@ import ApiKeyModal from "@/components/ApiKeyModal";
 import TypingIndicator from "@/components/TypingIndicator";
 import ExamplePrompts from "@/components/ExamplePrompts";
 import openAIService from "@/services/OpenAIService";
+import type { ChatMessage as ApiChatMessage } from "@/services/OpenAIService";
+import type { LinkCheckResult } from "@/tools/checkLink";
 
-interface ChatMessage {
-  role: "system" | "user" | "assistant";
-  content: string;
+interface ChatMessage extends ApiChatMessage {
+  linkChecks?: LinkCheckResult[];
 }
 
 const Index = () => {
@@ -52,9 +53,9 @@ const Index = () => {
     setIsLoading(true);
 
     try {
-      const allMessages = [...messages, userMessage];
-      const response = await openAIService.sendMessage(allMessages);
-      const assistantMessage: ChatMessage = { role: "assistant", content: response };
+      const allMessages = [...messages, userMessage].map(({ role, content }) => ({ role, content }));
+      const { content, linkChecks } = await openAIService.sendMessage(allMessages);
+      const assistantMessage: ChatMessage = { role: "assistant", content, linkChecks };
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
       console.error("Error getting response:", error);
@@ -156,7 +157,12 @@ const Index = () => {
         ) : (
           <div className="pb-32">
             {messages.map((message, index) => (
-              <Message key={index} role={message.role} content={message.content} />
+              <Message
+                key={index}
+                role={message.role}
+                content={message.content}
+                linkChecks={message.linkChecks}
+              />
             ))}
             {isLoading && <TypingIndicator />}
             <div ref={messagesEndRef} />
